@@ -1,0 +1,24 @@
+العنوان:
+إضافة `ws-server`، اختبارات E2E (Playwright)، سير عمل CI، وإعادة تنظيم صفحة AI Insights
+
+الوصف:
+يضيف هذا الـ PR بنية اختبار وقت-حقيقي وسير عمل CI، ويُعيد تنظيم صفحة رؤى الذكاء الاصطناعي لفصل المنطق الخادمي عن المكوّن العميلي. الهدف تسهيل اختبارات E2E الموثوقة وتمكين البث الفوري للاختبارات.
+
+التغييرات الرئيسية:
+- أضفت خادم ويب-سوكت خفيف الوزن: `ws-server/server.js` (Express + Socket.IO) مزودًا بنقطة `POST /emit` لبث الأحداث للاختبارات، مع `ws-server/Dockerfile` و`ws-server/package.json`.
+- دمجت `ws-server` في `docker-compose.yml` و`docker-compose.prod.yml` مع فحوصات الصحة.
+- اختبارات Playwright E2E: أضفت `wakalti-app/e2e/notifications.spec.ts` و`wakalti-app/playwright.config.ts` للتحقق من إشعارات الوقت-الحقيقي.
+- سير عمل CI: `.github/workflows/ci.yml` يقوم بتشغيل lint → اختبارات الوحدة (Vitest) → تشغيل الخدمات → اختبارات Playwright E2E.
+- إعادة تنظيم صفحة AI Insights: نقلت واجهة المستخدم التفاعلية إلى `wakalti-app/AIInsightsPageClient.tsx` وحولت `app/patient/ai-insights/page.tsx` إلى مكوّن خادمي (ويصدر metadata).
+- تحسين أمان السوكيت: تحميل ديناميكي وتعامل آمن مع مكتبة `socket.io-client` في واجهة الإشعارات.
+- تعديلات نوعية واختبارية صغيرة: أضفت `wakalti-app/global.d.ts` وتعديلات في `tsconfig`/إعدادات Vitest لتقليل أخطاء الأنواع أثناء CI.
+- إصلاح ملف كبير: فعّلت Git LFS وهجّرت ملف (>100MB) حتى يمكن دفع الفرع.
+
+الفرع: `chore/ws-ci-e2e`
+
+ملاحظات / الخطوات التالية:
+- بعد فتح الـ PR، ستتشغل GitHub Actions تلقائياً.
+- سأتابع وأصلح أخطاء TypeScript أو الاختبارات التي تظهر في نتائج Actions.
+
+رابط المقارنة:
+https://github.com/awsbelhoch-ux/wakalati/compare/main...chore/ws-ci-e2e
